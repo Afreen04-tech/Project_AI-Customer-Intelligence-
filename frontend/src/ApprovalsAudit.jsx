@@ -131,7 +131,7 @@ export default function ApprovalsAudit() {
               <div className="approval-audit-row" key={item.id}>
                 <div>
                   <strong>{item.event_type}</strong>
-                  <small>{item.tool_name || "Agent"} · {item.created_at ? new Date(item.created_at).toLocaleString() : ""}</small>
+                  <small>{item.tool_name || "Agent"} Â· {item.created_at ? new Date(item.created_at).toLocaleString() : ""}</small>
                 </div>
                 <span>{item.status}</span>
               </div>
