@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Send, Bot, User, LoaderCircle, CheckCircle, AlertCircle } from "lucide-react";
 import "./Agent.css";
 
-const API = "https://nexaops-ai-backend.onrender.com";
+const API = "https://project-ai-customer-intelligence-tp.vercel.app";
 
 
 function parseCustomerRecords(results, question = "") {

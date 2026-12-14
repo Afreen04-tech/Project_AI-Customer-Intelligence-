@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { CheckCircle, XCircle, RefreshCw, ClipboardCheck, ShieldCheck } from "lucide-react";
 import "./ApprovalsAudit.css";
 
-const API = "https://nexaops-ai-backend.onrender.com";
+const API = "https://project-ai-customer-intelligence-tp.vercel.app";
 
 export default function ApprovalsAudit() {
   const [approvals, setApprovals] = useState([]);
