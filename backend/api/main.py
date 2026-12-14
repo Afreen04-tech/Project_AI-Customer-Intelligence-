@@ -217,12 +217,16 @@ from backend.rag.chat import router as rag_chat_router
 app.include_router(rag_chat_router)
 
 from backend.agent.database import initialize_agent_database
+from backend.rag.database import initialize_database as initialize_rag_database
 
 
 @app.on_event("startup")
 def startup_agent_database():
     initialize_agent_database()
     print("NexaOps Agent database initialized.")
+
+    initialize_rag_database()
+    print("NexaOps RAG database initialized.")
 
 
 from backend.agent.routes import router as agent_router
