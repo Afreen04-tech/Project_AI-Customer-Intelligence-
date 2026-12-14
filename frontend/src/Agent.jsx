@@ -24,7 +24,7 @@ function parseCustomerRecords(results, question = "") {
         name: (block.match(/^\s*(.*?)\s+Customer ID\s*:/i)?.[1] || "").replace(/^(Customer Purchase Report|NexaOps AI Customer Support Report|NexaOps Customer Purchase Report)\s*/i, "").trim(),
         id: get(/Customer ID\s*:\s*([A-Z0-9_-]+)/i),
         product: get(/Product(?:\s+Purchased)?\s*:\s*(.*?)(?=\s+(?:Purchase Amount|Amount|Issue|Date|Payment Status|Delivery Status|Email|Phone|Customer ID)\s*:|$)/i),
-        amount: get(/(?:Purchase Amount|Amount)\s*:\s*(?:INR|?)?\s*([\d,]+(?:\.\d+)?)/i),
+        amount: get(/(?:Purchase Amount|Amount)\s*:\s*(?:INR|₹)?\s*([\d,]+(?:\.\d+)?)/i),
         date: get(/Purchase Date\s*:\s*([^\r\n]+)/i),
         payment: get(/Payment Status\s*:\s*([^\r\n]+)/i),
         delivery: get(/Delivery Status\s*:\s*([^\r\n]+)/i),
