@@ -19,6 +19,5 @@ tiktoken
 python-multipart
 python-docx
 pypdf
-sentence-transformers
 rank-bm25
 joblib

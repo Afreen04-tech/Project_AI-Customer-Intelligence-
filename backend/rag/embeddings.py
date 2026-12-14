@@ -1,31 +1,34 @@
-MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
+﻿import hashlib
+import math
+import re
 
-_model = None
+DIMENSION = 384
 
-def get_model():
-    global _model
-
-    if _model is None:
-        from sentence_transformers import SentenceTransformer
-        _model = SentenceTransformer(MODEL_NAME)
-
-    return _model
 
 def generate_embedding(text):
-    model = get_model()
-    embedding = model.encode(
-        text,
-        normalize_embeddings=True,
-        convert_to_numpy=True
-    )
-    return embedding.tolist()
+    vector = [0.0] * DIMENSION
+    tokens = re.findall(r"[a-zA-Z0-9]+", str(text).lower())
+
+    for token in tokens:
+        digest = hashlib.sha256(token.encode("utf-8")).digest()
+        index = int.from_bytes(digest[:4], "big") % DIMENSION
+        sign = 1.0 if digest[4] % 2 == 0 else -1.0
+        vector[index] += sign
+
+    for first, second in zip(tokens, tokens[1:]):
+        phrase = first + "_" + second
+        digest = hashlib.sha256(phrase.encode("utf-8")).digest()
+        index = int.from_bytes(digest[:4], "big") % DIMENSION
+        sign = 1.0 if digest[4] % 2 == 0 else -1.0
+        vector[index] += sign * 0.5
+
+    magnitude = math.sqrt(sum(value * value for value in vector))
+
+    if magnitude:
+        vector = [value / magnitude for value in vector]
+
+    return vector
+
 
 def generate_embeddings(texts):
-    model = get_model()
-    embeddings = model.encode(
-        texts,
-        normalize_embeddings=True,
-        convert_to_numpy=True,
-        show_progress_bar=False
-    )
-    return embeddings.tolist()
+    return [generate_embedding(text) for text in texts]

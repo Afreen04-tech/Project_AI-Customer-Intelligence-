@@ -1,4 +1,4 @@
-from pathlib import Path
+﻿from pathlib import Path
 from io import BytesIO
 from uuid import uuid4
 from datetime import datetime, timezone
@@ -403,12 +403,7 @@ async def upload_document(file: UploadFile = File(...)):
     chart_update_error = None
 
     if metadata["status"] == "completed":
-        try:
-            regenerate_charts_from_documents(PROCESSED_DIR)
-            charts_updated = True
-        except Exception as error:
-            chart_update_error = str(error)
-            print(f"Chart regeneration failed: {error}")
+        charts_updated = False
 
     return {
         "message": "Document uploaded and analyzed",
@@ -510,5 +505,7 @@ def get_document(document_id: str):
 
     with metadata_path.open("r", encoding="utf-8") as file:
         return {"document": json.load(file)}
+
+
 
 
