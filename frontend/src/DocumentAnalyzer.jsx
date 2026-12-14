@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from "react";
 import "./DocumentAnalyzer.css";
 
-const API = "http://localhost:8000/documents";
+const API = `${(import.meta.env.VITE_API_URL || "http://localhost:8000").replace(/\/$/, "")}/documents`;
 
 export default function DocumentAnalyzer({ onUploadComplete }) {
   const [documents, setDocuments] = useState([]);
@@ -389,5 +389,6 @@ export default function DocumentAnalyzer({ onUploadComplete }) {
     </div>
   );
 }
+
 
 

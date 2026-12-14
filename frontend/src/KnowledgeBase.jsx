@@ -1,7 +1,7 @@
-import React, { useEffect, useMemo, useState } from "react";
+﻿import React, { useEffect, useMemo, useState } from "react";
 import "./KnowledgeBase.css";
 
-const API = "http://localhost:8000";
+const API = (import.meta.env.VITE_API_URL || "http://localhost:8000").replace(/\/$/, "");
 
 export default function KnowledgeBase() {
   const [documents, setDocuments] = useState([]);
@@ -48,7 +48,7 @@ export default function KnowledgeBase() {
   const chunks = dbStats.total_chunks || 0;
 
   const formatDate = value => {
-    if (!value) return "—";
+    if (!value) return "â€”";
     const date = new Date(value);
     return Number.isNaN(date.getTime()) ? value : date.toLocaleString();
   };
@@ -68,7 +68,7 @@ export default function KnowledgeBase() {
           <h1>Knowledge Base</h1>
           <p>Manage indexed documents and monitor the knowledge available to RAG Chat.</p>
         </div>
-        <button className="kb-refresh" onClick={loadDocuments}>↻ Refresh</button>
+        <button className="kb-refresh" onClick={loadDocuments}>â†» Refresh</button>
       </div>
 
       <div className="kb-stats">
@@ -96,7 +96,7 @@ export default function KnowledgeBase() {
               {filtered.map(doc => (
                 <tr key={doc.document_id}>
                   <td><strong>{doc.filename || "Untitled document"}</strong><small>{doc.document_id}</small></td>
-                  <td>{doc.file_type || "—"}</td>
+                  <td>{doc.file_type || "â€”"}</td>
                   <td>{formatSize(doc.file_size_bytes)}</td>
                   <td>{Number(doc.word_count || 0).toLocaleString()}</td>
                   <td><span className={`kb-status ${doc.rag_index_status || "unknown"}`}>{doc.rag_index_status || "unknown"}</span></td>
@@ -124,13 +124,13 @@ export default function KnowledgeBase() {
 
       {selected && <div className="kb-modal-backdrop" onClick={() => setSelected(null)}>
         <div className="kb-modal" onClick={e => e.stopPropagation()}>
-          <div className="kb-modal-head"><div><span>DOCUMENT DETAILS</span><h2>{selected.filename}</h2></div><button onClick={() => setSelected(null)}>×</button></div>
+          <div className="kb-modal-head"><div><span>DOCUMENT DETAILS</span><h2>{selected.filename}</h2></div><button onClick={() => setSelected(null)}>Ã—</button></div>
           <div className="kb-detail-grid">
-            <div><small>File type</small><strong>{selected.file_type || "—"}</strong></div>
+            <div><small>File type</small><strong>{selected.file_type || "â€”"}</strong></div>
             <div><small>File size</small><strong>{formatSize(selected.file_size_bytes)}</strong></div>
-            <div><small>Word count</small><strong>{selected.word_count ?? "—"}</strong></div>
+            <div><small>Word count</small><strong>{selected.word_count ?? "â€”"}</strong></div>
             <div><small>RAG index status</small><strong>{selected.rag_index_status || "unknown"}</strong></div>
-            <div><small>Indexed chunks</small><strong>{selected.rag_indexed_chunks ?? "—"}</strong></div>
+            <div><small>Indexed chunks</small><strong>{selected.rag_indexed_chunks ?? "â€”"}</strong></div>
             <div><small>Uploaded</small><strong>{formatDate(selected.created_at)}</strong></div>
           </div>
           {selected.rag_index_error && <div className="kb-error">{selected.rag_index_error}</div>}
@@ -141,3 +141,4 @@ export default function KnowledgeBase() {
     </div>
   );
 }
+

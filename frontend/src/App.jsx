@@ -7,7 +7,7 @@ import KnowledgeBase from "./KnowledgeBase";
 import Agent from "./Agent";
 import ApprovalsAudit from "./ApprovalsAudit";
 
-const BACKEND_URL = "http://localhost:8000";
+const BACKEND_URL = (import.meta.env.VITE_API_URL || "http://localhost:8000").replace(/\/$/, "");
 const API_URL = `${BACKEND_URL}/dashboard`;
 
 const menuGroups = [
@@ -1349,6 +1349,7 @@ function App() {
 }
 
 export default App;
+
 
 
 
