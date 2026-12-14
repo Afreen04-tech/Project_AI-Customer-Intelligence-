@@ -6,6 +6,7 @@ import json
 import hashlib
 import re
 import sys
+import os
 
 from fastapi import APIRouter, UploadFile, File, HTTPException
 from pypdf import PdfReader
@@ -21,7 +22,11 @@ BACKEND_DIR = Path(__file__).resolve().parents[1]
 PROJECT_DIR = BACKEND_DIR.parent
 if str(PROJECT_DIR) not in sys.path:
     sys.path.insert(0, str(PROJECT_DIR))
-DOCUMENT_DIR = BACKEND_DIR / "data" / "documents"
+if os.getenv("VERCEL") == "1":
+    DOCUMENT_DIR = Path("/tmp/nexaops_documents")
+else:
+    DOCUMENT_DIR = BACKEND_DIR / "data" / "documents"
+
 UPLOAD_DIR = DOCUMENT_DIR / "uploads"
 PROCESSED_DIR = DOCUMENT_DIR / "processed"
 
