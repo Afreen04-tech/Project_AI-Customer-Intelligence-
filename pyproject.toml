@@ -1,2 +1,27 @@
+[project]
+name = "nexaops-backend"
+version = "0.1.0"
+dependencies = [
+    "fastapi",
+    "uvicorn[standard]",
+    "pandas",
+    "numpy",
+    "matplotlib",
+    "scikit-learn",
+    "openpyxl",
+    "requests",
+    "python-dotenv",
+    "pydantic",
+    "psycopg[binary]",
+    "pgvector",
+    "jsonschema",
+    "tiktoken",
+    "python-multipart",
+    "python-docx",
+    "pypdf",
+    "rank-bm25",
+    "joblib"
+]
+
 [tool.vercel]
 entrypoint = "backend.api.main:app"
