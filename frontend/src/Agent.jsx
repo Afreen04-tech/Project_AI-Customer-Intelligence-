@@ -1,8 +1,8 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { Send, Bot, User, LoaderCircle, CheckCircle, AlertCircle } from "lucide-react";
 import "./Agent.css";
 
-const API = "http://127.0.0.1:8000";
+const API = "https://nexaops-ai-backend.onrender.com";
 
 
 function parseCustomerRecords(results, question = "") {
@@ -24,7 +24,7 @@ function parseCustomerRecords(results, question = "") {
         name: (block.match(/^\s*(.*?)\s+Customer ID\s*:/i)?.[1] || "").replace(/^(Customer Purchase Report|NexaOps AI Customer Support Report|NexaOps Customer Purchase Report)\s*/i, "").trim(),
         id: get(/Customer ID\s*:\s*([A-Z0-9_-]+)/i),
         product: get(/Product(?:\s+Purchased)?\s*:\s*(.*?)(?=\s+(?:Purchase Amount|Amount|Issue|Date|Payment Status|Delivery Status|Email|Phone|Customer ID)\s*:|$)/i),
-        amount: get(/(?:Purchase Amount|Amount)\s*:\s*(?:INR|₹)?\s*([\d,]+(?:\.\d+)?)/i),
+        amount: get(/(?:Purchase Amount|Amount)\s*:\s*(?:INR|?)?\s*([\d,]+(?:\.\d+)?)/i),
         date: get(/Purchase Date\s*:\s*([^\r\n]+)/i),
         payment: get(/Payment Status\s*:\s*([^\r\n]+)/i),
         delivery: get(/Delivery Status\s*:\s*([^\r\n]+)/i),
@@ -144,7 +144,7 @@ export default function Agent() {
                               <strong>{record.name}</strong>
                               <div>Customer ID: {record.id}</div>
                               {record.product && <div>Product: {record.product}</div>}
-                              {record.amount && <div>Purchase Amount: ₹{record.amount}</div>}
+                              {record.amount && <div>Purchase Amount: ?{record.amount}</div>}
                               {record.date && <div>Purchase Date: {record.date}</div>}
                               {record.payment && <div>Payment Status: {record.payment}</div>}
                               {record.delivery && <div>Delivery Status: {record.delivery}</div>}
@@ -211,5 +211,6 @@ export default function Agent() {
     </div>
   );
 }
+
 
 

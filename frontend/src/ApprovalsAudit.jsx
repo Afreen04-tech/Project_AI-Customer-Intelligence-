@@ -1,8 +1,8 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { CheckCircle, XCircle, RefreshCw, ClipboardCheck, ShieldCheck } from "lucide-react";
 import "./ApprovalsAudit.css";
 
-const API = "http://127.0.0.1:8000";
+const API = "https://nexaops-ai-backend.onrender.com";
 
 export default function ApprovalsAudit() {
   const [approvals, setApprovals] = useState([]);
@@ -131,7 +131,7 @@ export default function ApprovalsAudit() {
               <div className="approval-audit-row" key={item.id}>
                 <div>
                   <strong>{item.event_type}</strong>
-                  <small>{item.tool_name || "Agent"} · {item.created_at ? new Date(item.created_at).toLocaleString() : ""}</small>
+                  <small>{item.tool_name || "Agent"} � {item.created_at ? new Date(item.created_at).toLocaleString() : ""}</small>
                 </div>
                 <span>{item.status}</span>
               </div>
@@ -142,3 +142,4 @@ export default function ApprovalsAudit() {
     </div>
   );
 }
+
