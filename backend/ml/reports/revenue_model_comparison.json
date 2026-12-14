@@ -1,0 +1,27 @@
+{
+    "Linear Regression": {
+        "MAE": 8560.435478551597,
+        "RMSE": 10943.031526837829,
+        "R2": 0.3808896867463103,
+        "best_parameters": {},
+        "cross_validation_MAE": null
+    },
+    "Ridge Regression": {
+        "MAE": 8442.577478635467,
+        "RMSE": 10798.081299724114,
+        "R2": 0.39718239976127145,
+        "best_parameters": {
+            "model__alpha": 10.0
+        },
+        "cross_validation_MAE": 8674.64704677656
+    },
+    "Lasso Regression": {
+        "MAE": 8228.795268105807,
+        "RMSE": 10544.775925902783,
+        "R2": 0.4251329074200223,
+        "best_parameters": {
+            "model__alpha": 100.0
+        },
+        "cross_validation_MAE": 8676.97525295399
+    }
+}

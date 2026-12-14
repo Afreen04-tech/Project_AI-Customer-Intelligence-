@@ -1,0 +1,17 @@
+fastapi
+uvicorn[standard]
+pandas
+numpy
+matplotlib
+scikit-learn
+openpyxl
+requests
+python-dotenv
+pydantic
+pytest
+httpx
+
+psycopg[binary]
+pgvector
+jsonschema
+tiktoken

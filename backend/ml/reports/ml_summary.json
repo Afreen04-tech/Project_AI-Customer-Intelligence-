@@ -1,0 +1,377 @@
+{
+    "project": "NexaOps AI",
+    "module": "Customer Intelligence - Machine Learning",
+    "dataset": {
+        "total_customers": 500,
+        "source": "customer_360.csv"
+    },
+    "revenue_prediction": {
+        "best_model": "Lasso Regression",
+        "metrics": {
+            "MAE": 8228.795268105807,
+            "RMSE": 10544.775925902783,
+            "R2": 0.4251329074200223,
+            "best_parameters": {
+                "model__alpha": 100.0
+            },
+            "cross_validation_MAE": 8676.97525295399
+        },
+        "all_models": {
+            "Linear Regression": {
+                "MAE": 8560.435478551597,
+                "RMSE": 10943.031526837829,
+                "R2": 0.3808896867463103,
+                "best_parameters": {},
+                "cross_validation_MAE": null
+            },
+            "Ridge Regression": {
+                "MAE": 8442.577478635467,
+                "RMSE": 10798.081299724114,
+                "R2": 0.39718239976127145,
+                "best_parameters": {
+                    "model__alpha": 10.0
+                },
+                "cross_validation_MAE": 8674.64704677656
+            },
+            "Lasso Regression": {
+                "MAE": 8228.795268105807,
+                "RMSE": 10544.775925902783,
+                "R2": 0.4251329074200223,
+                "best_parameters": {
+                    "model__alpha": 100.0
+                },
+                "cross_validation_MAE": 8676.97525295399
+            }
+        }
+    },
+    "churn_prediction": {
+        "best_model": "Logistic Regression",
+        "metrics": {
+            "cv_mean_f1": 0.5383872092127714,
+            "cv_std_f1": 0.08369004763236527,
+            "cv_mean_roc_auc": 0.8023681744611976,
+            "cv_std_roc_auc": 0.026976051835394733,
+            "test_f1": 0.5454545454545454,
+            "test_roc_auc": 0.8377757352941176,
+            "confusion_matrix": [
+                [
+                    60,
+                    8
+                ],
+                [
+                    17,
+                    15
+                ]
+            ],
+            "classification_report": {
+                "0": {
+                    "precision": 0.7792207792207793,
+                    "recall": 0.8823529411764706,
+                    "f1-score": 0.8275862068965517,
+                    "support": 68.0
+                },
+                "1": {
+                    "precision": 0.6521739130434783,
+                    "recall": 0.46875,
+                    "f1-score": 0.5454545454545454,
+                    "support": 32.0
+                },
+                "accuracy": 0.75,
+                "macro avg": {
+                    "precision": 0.7156973461321288,
+                    "recall": 0.6755514705882353,
+                    "f1-score": 0.6865203761755485,
+                    "support": 100.0
+                },
+                "weighted avg": {
+                    "precision": 0.7385657820440429,
+                    "recall": 0.75,
+                    "f1-score": 0.7373040752351097,
+                    "support": 100.0
+                }
+            },
+            "features": [
+                "age",
+                "gender",
+                "location",
+                "monthly_income",
+                "total_purchases",
+                "last_purchase_date",
+                "total_quantity",
+                "high_priority_tickets"
+            ]
+        },
+        "all_models": {
+            "Logistic Regression": {
+                "cv_mean_f1": 0.5383872092127714,
+                "cv_std_f1": 0.08369004763236527,
+                "cv_mean_roc_auc": 0.8023681744611976,
+                "cv_std_roc_auc": 0.026976051835394733,
+                "test_f1": 0.5454545454545454,
+                "test_roc_auc": 0.8377757352941176,
+                "confusion_matrix": [
+                    [
+                        60,
+                        8
+                    ],
+                    [
+                        17,
+                        15
+                    ]
+                ],
+                "classification_report": {
+                    "0": {
+                        "precision": 0.7792207792207793,
+                        "recall": 0.8823529411764706,
+                        "f1-score": 0.8275862068965517,
+                        "support": 68.0
+                    },
+                    "1": {
+                        "precision": 0.6521739130434783,
+                        "recall": 0.46875,
+                        "f1-score": 0.5454545454545454,
+                        "support": 32.0
+                    },
+                    "accuracy": 0.75,
+                    "macro avg": {
+                        "precision": 0.7156973461321288,
+                        "recall": 0.6755514705882353,
+                        "f1-score": 0.6865203761755485,
+                        "support": 100.0
+                    },
+                    "weighted avg": {
+                        "precision": 0.7385657820440429,
+                        "recall": 0.75,
+                        "f1-score": 0.7373040752351097,
+                        "support": 100.0
+                    }
+                },
+                "features": [
+                    "age",
+                    "gender",
+                    "location",
+                    "monthly_income",
+                    "total_purchases",
+                    "last_purchase_date",
+                    "total_quantity",
+                    "high_priority_tickets"
+                ]
+            },
+            "Decision Tree": {
+                "cv_mean_f1": 0.5050582186253488,
+                "cv_std_f1": 0.0637168779735975,
+                "cv_mean_roc_auc": 0.7155472803313335,
+                "cv_std_roc_auc": 0.009660579625362448,
+                "test_f1": 0.4,
+                "test_roc_auc": 0.821001838235294,
+                "confusion_matrix": [
+                    [
+                        64,
+                        4
+                    ],
+                    [
+                        23,
+                        9
+                    ]
+                ],
+                "classification_report": {
+                    "0": {
+                        "precision": 0.735632183908046,
+                        "recall": 0.9411764705882353,
+                        "f1-score": 0.8258064516129032,
+                        "support": 68.0
+                    },
+                    "1": {
+                        "precision": 0.6923076923076923,
+                        "recall": 0.28125,
+                        "f1-score": 0.4,
+                        "support": 32.0
+                    },
+                    "accuracy": 0.73,
+                    "macro avg": {
+                        "precision": 0.7139699381078691,
+                        "recall": 0.6112132352941176,
+                        "f1-score": 0.6129032258064516,
+                        "support": 100.0
+                    },
+                    "weighted avg": {
+                        "precision": 0.7217683465959328,
+                        "recall": 0.73,
+                        "f1-score": 0.6895483870967741,
+                        "support": 100.0
+                    }
+                },
+                "features": [
+                    "age",
+                    "gender",
+                    "location",
+                    "monthly_income",
+                    "total_purchases",
+                    "last_purchase_date",
+                    "total_quantity",
+                    "high_priority_tickets"
+                ]
+            },
+            "Random Forest": {
+                "cv_mean_f1": 0.30408572094106684,
+                "cv_std_f1": 0.053246188173421825,
+                "cv_mean_roc_auc": 0.7745224506021849,
+                "cv_std_roc_auc": 0.02513084601504693,
+                "test_f1": 0.21621621621621623,
+                "test_roc_auc": 0.7964154411764706,
+                "confusion_matrix": [
+                    [
+                        67,
+                        1
+                    ],
+                    [
+                        28,
+                        4
+                    ]
+                ],
+                "classification_report": {
+                    "0": {
+                        "precision": 0.7052631578947368,
+                        "recall": 0.9852941176470589,
+                        "f1-score": 0.8220858895705522,
+                        "support": 68.0
+                    },
+                    "1": {
+                        "precision": 0.8,
+                        "recall": 0.125,
+                        "f1-score": 0.21621621621621623,
+                        "support": 32.0
+                    },
+                    "accuracy": 0.71,
+                    "macro avg": {
+                        "precision": 0.7526315789473684,
+                        "recall": 0.5551470588235294,
+                        "f1-score": 0.5191510528933843,
+                        "support": 100.0
+                    },
+                    "weighted avg": {
+                        "precision": 0.7355789473684211,
+                        "recall": 0.71,
+                        "f1-score": 0.6282075940971646,
+                        "support": 100.0
+                    }
+                },
+                "features": [
+                    "age",
+                    "gender",
+                    "location",
+                    "monthly_income",
+                    "total_purchases",
+                    "last_purchase_date",
+                    "total_quantity",
+                    "high_priority_tickets"
+                ]
+            },
+            "XGBoost": {
+                "cv_mean_f1": 0.5045031253986477,
+                "cv_std_f1": 0.019470496739159935,
+                "cv_mean_roc_auc": 0.7867050815555799,
+                "cv_std_roc_auc": 0.031863733418454304,
+                "test_f1": 0.4489795918367347,
+                "test_roc_auc": 0.8134191176470589,
+                "confusion_matrix": [
+                    [
+                        62,
+                        6
+                    ],
+                    [
+                        21,
+                        11
+                    ]
+                ],
+                "classification_report": {
+                    "0": {
+                        "precision": 0.7469879518072289,
+                        "recall": 0.9117647058823529,
+                        "f1-score": 0.8211920529801324,
+                        "support": 68.0
+                    },
+                    "1": {
+                        "precision": 0.6470588235294118,
+                        "recall": 0.34375,
+                        "f1-score": 0.4489795918367347,
+                        "support": 32.0
+                    },
+                    "accuracy": 0.73,
+                    "macro avg": {
+                        "precision": 0.6970233876683203,
+                        "recall": 0.6277573529411764,
+                        "f1-score": 0.6350858224084336,
+                        "support": 100.0
+                    },
+                    "weighted avg": {
+                        "precision": 0.7150106307583275,
+                        "recall": 0.73,
+                        "f1-score": 0.7020840654142451,
+                        "support": 100.0
+                    }
+                },
+                "features": [
+                    "age",
+                    "gender",
+                    "location",
+                    "monthly_income",
+                    "total_purchases",
+                    "last_purchase_date",
+                    "total_quantity",
+                    "high_priority_tickets"
+                ]
+            }
+        }
+    },
+    "customer_segmentation": {
+        "selected_clusters": 2,
+        "cluster_scores": {
+            "2": {
+                "inertia": 2636.305621647858,
+                "silhouette_score": 0.2311279425957407
+            },
+            "3": {
+                "inertia": 2335.1487342552314,
+                "silhouette_score": 0.16575892117950775
+            },
+            "4": {
+                "inertia": 2148.465024761097,
+                "silhouette_score": 0.15441143749616998
+            },
+            "5": {
+                "inertia": 1994.9695730328444,
+                "silhouette_score": 0.14467365263055723
+            }
+        },
+        "cluster_distribution": {
+            "0": 168,
+            "1": 332
+        },
+        "segment_profiles": {
+            "0": {
+                "customer_count": 168.0,
+                "average_age": 42.84,
+                "average_income": 45412.96,
+                "average_purchases": 13.23,
+                "average_revenue": 33159.25,
+                "average_tickets": 1.57
+            },
+            "1": {
+                "customer_count": 332.0,
+                "average_age": 43.02,
+                "average_income": 44812.12,
+                "average_purchases": 8.44,
+                "average_revenue": 15787.63,
+                "average_tickets": 1.53
+            }
+        }
+    },
+    "limitations": [
+        "The dataset contains 500 synthetic customers.",
+        "Model performance must be validated on real-world customer data.",
+        "Synthetic data performance may not represent production performance.",
+        "Churn model performance should be evaluated using additional independent data.",
+        "Revenue predictions have limited explanatory performance and may benefit from additional features."
+    ]
+}

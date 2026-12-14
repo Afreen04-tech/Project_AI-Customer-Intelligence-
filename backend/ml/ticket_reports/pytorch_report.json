@@ -1,0 +1,16 @@
+{
+    "model": "Custom PyTorch Neural Network",
+    "accuracy": 0.16666666666666666,
+    "weighted_f1": 0.05555555555555555,
+    "training_samples": 5,
+    "testing_samples": 6,
+    "epochs": 20,
+    "vocabulary_size": 46,
+    "classes": [
+        "Delivery",
+        "General",
+        "Returns",
+        "Technical"
+    ],
+    "note": "Small dataset; results are preliminary."
+}

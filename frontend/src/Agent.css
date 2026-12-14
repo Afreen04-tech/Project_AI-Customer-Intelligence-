@@ -1,0 +1,254 @@
+﻿.agent-page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  width: 100%;
+  color: var(--text-primary, #1e293b);
+}
+
+.agent-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.agent-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.3px;
+  color: #64748b;
+}
+
+.agent-header h2 {
+  margin: 7px 0;
+  font-size: 25px;
+}
+
+.agent-header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.agent-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 13px;
+  border: 1px solid #d1fae5;
+  border-radius: 20px;
+  background: #ecfdf5;
+  color: #047857;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.agent-status span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10b981;
+}
+
+.agent-chat-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 570px;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.agent-chat-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 22px;
+  border-bottom: 1px solid #e2e8f0;
+  color: #334155;
+}
+
+.agent-chat-heading small {
+  display: block;
+  margin-top: 4px;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.agent-messages {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 18px;
+  padding: 24px;
+  min-height: 350px;
+  max-height: 560px;
+  overflow-y: auto;
+}
+
+.agent-welcome {
+  margin: auto;
+  text-align: center;
+  color: #64748b;
+}
+
+.agent-welcome h3 {
+  color: #334155;
+  margin-bottom: 8px;
+}
+
+.agent-welcome p {
+  font-size: 13px;
+}
+
+.agent-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  max-width: 90%;
+}
+
+.agent-message.user {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+
+.agent-message-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.agent-message.user .agent-message-icon {
+  background: #e0e7ff;
+  color: #4338ca;
+}
+
+.agent-message-body {
+  min-width: 0;
+  padding: 12px 15px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+  overflow-wrap: anywhere;
+}
+
+.agent-message.user .agent-message-body {
+  background: #eff6ff;
+  border-color: #dbeafe;
+}
+
+.agent-message.error .agent-message-body {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+
+.agent-result {
+  font-size: 13px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+.agent-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 10px;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.agent-step svg {
+  flex-shrink: 0;
+  color: #059669;
+}
+
+.agent-result-status {
+  display: block;
+  margin-top: 12px;
+  color: #64748b;
+  font-size: 11px;
+}
+
+.agent-loading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.agent-input-area {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  padding: 16px 20px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.agent-input-area textarea {
+  flex: 1;
+  resize: vertical;
+  min-height: 48px;
+  max-height: 130px;
+  padding: 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  outline: none;
+  font: inherit;
+  font-size: 13px;
+}
+
+.agent-input-area textarea:focus {
+  border-color: #64748b;
+}
+
+.agent-input-area button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 45px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 8px;
+  background: #1e40af;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.agent-input-area button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.agent-input-note {
+  padding: 0 20px 14px;
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+@media (max-width: 650px) {
+  .agent-message {
+    max-width: 100%;
+  }
+
+  .agent-input-area {
+    padding: 12px;
+  }
+
+  .agent-input-area button {
+    padding: 0 12px;
+  }
+}

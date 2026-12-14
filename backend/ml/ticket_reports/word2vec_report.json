@@ -1,0 +1,27 @@
+{
+    "algorithm": "Word2Vec",
+    "vector_size": 50,
+    "vocabulary_size": 57,
+    "similar_words_to_laptop": [
+        {
+            "word": "very",
+            "similarity": 0.3601228892803192
+        },
+        {
+            "word": "help",
+            "similarity": 0.3085689842700958
+        },
+        {
+            "word": "payment",
+            "similarity": 0.26192861795425415
+        },
+        {
+            "word": "for",
+            "similarity": 0.2590406835079193
+        },
+        {
+            "word": "starting",
+            "similarity": 0.23349983990192413
+        }
+    ]
+}

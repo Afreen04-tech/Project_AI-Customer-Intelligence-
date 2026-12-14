@@ -1,0 +1,36 @@
+{
+    "dataset_rows": 500,
+    "features": [
+        "age",
+        "monthly_income",
+        "total_purchases",
+        "total_transactions",
+        "total_quantity",
+        "total_revenue",
+        "total_tickets"
+    ],
+    "cluster_scores": {
+        "2": {
+            "inertia": 2636.305621647858,
+            "silhouette_score": 0.2311279425957407
+        },
+        "3": {
+            "inertia": 2335.1487342552314,
+            "silhouette_score": 0.16575892117950775
+        },
+        "4": {
+            "inertia": 2148.465024761097,
+            "silhouette_score": 0.15441143749616998
+        },
+        "5": {
+            "inertia": 1994.9695730328444,
+            "silhouette_score": 0.14467365263055723
+        }
+    },
+    "selected_k": 2,
+    "final_silhouette_score": 0.2311279425957407,
+    "cluster_distribution": {
+        "0": 168,
+        "1": 332
+    }
+}

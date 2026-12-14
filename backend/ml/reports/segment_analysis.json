@@ -1,0 +1,18 @@
+{
+    "0": {
+        "customer_count": 168.0,
+        "average_age": 42.84,
+        "average_income": 45412.96,
+        "average_purchases": 13.23,
+        "average_revenue": 33159.25,
+        "average_tickets": 1.57
+    },
+    "1": {
+        "customer_count": 332.0,
+        "average_age": 43.02,
+        "average_income": 44812.12,
+        "average_purchases": 8.44,
+        "average_revenue": 15787.63,
+        "average_tickets": 1.53
+    }
+}

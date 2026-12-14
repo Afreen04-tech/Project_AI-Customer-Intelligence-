@@ -1,0 +1,83 @@
+{
+    "model": "distilbert-base-uncased",
+    "task": "support_ticket_category_classification",
+    "classes": [
+        "Account",
+        "Billing",
+        "Delivery",
+        "General",
+        "Payment",
+        "Refund",
+        "Returns",
+        "Technical"
+    ],
+    "accuracy": 0.9837662337662337,
+    "weighted_f1": 0.9837197960959069,
+    "training_samples": 307,
+    "testing_samples": 308,
+    "epochs": 2,
+    "classification_report": {
+        "Account": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 38.0
+        },
+        "Billing": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 38.0
+        },
+        "Delivery": {
+            "precision": 0.9743589743589743,
+            "recall": 0.9743589743589743,
+            "f1-score": 0.9743589743589743,
+            "support": 39.0
+        },
+        "General": {
+            "precision": 0.9736842105263158,
+            "recall": 0.9487179487179487,
+            "f1-score": 0.961038961038961,
+            "support": 39.0
+        },
+        "Payment": {
+            "precision": 0.9743589743589743,
+            "recall": 1.0,
+            "f1-score": 0.987012987012987,
+            "support": 38.0
+        },
+        "Refund": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1-score": 1.0,
+            "support": 38.0
+        },
+        "Returns": {
+            "precision": 1.0,
+            "recall": 0.9487179487179487,
+            "f1-score": 0.9736842105263158,
+            "support": 39.0
+        },
+        "Technical": {
+            "precision": 0.9512195121951219,
+            "recall": 1.0,
+            "f1-score": 0.975,
+            "support": 39.0
+        },
+        "accuracy": 0.9837662337662337,
+        "macro avg": {
+            "precision": 0.9842027089299233,
+            "recall": 0.983974358974359,
+            "f1-score": 0.9838868916171547,
+            "support": 308.0
+        },
+        "weighted avg": {
+            "precision": 0.9840807993888866,
+            "recall": 0.9837662337662337,
+            "f1-score": 0.9837197960959069,
+            "support": 308.0
+        }
+    },
+    "note": "Small dataset; results are preliminary and not production-ready."
+}
