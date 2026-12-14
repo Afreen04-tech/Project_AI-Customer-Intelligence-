@@ -17,6 +17,7 @@ def initialize_database():
         connection.execute("""
             CREATE TABLE IF NOT EXISTS rag_documents (
                 id BIGSERIAL PRIMARY KEY,
+                document_id UUID,
                 source_file TEXT NOT NULL,
                 page_number INTEGER,
                 section TEXT,
@@ -27,6 +28,21 @@ def initialize_database():
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                 UNIQUE (source_file, page_number, chunk_index)
             )
+        """)
+
+        connection.execute("""
+            ALTER TABLE rag_documents
+            ADD COLUMN IF NOT EXISTS document_id UUID
+        """)
+
+        connection.execute("""
+            CREATE UNIQUE INDEX IF NOT EXISTS rag_documents_document_chunk_uidx
+            ON rag_documents (document_id, page_number, chunk_index)
+        """)
+
+        connection.execute("""
+            ALTER TABLE rag_documents
+            DROP CONSTRAINT IF EXISTS rag_documents_source_file_page_number_chunk_index_key
         """)
 
         connection.execute("""
