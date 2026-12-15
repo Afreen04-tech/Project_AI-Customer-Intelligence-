@@ -154,14 +154,35 @@ function SectionTitle({ eyebrow, title, description, action }) {
 
 function ChartCard({ chart }) {
   const [failed, setFailed] = useState(false);
+  const [useStatic, setUseStatic] = useState(false);
 
-  const chartUrl = chart.url
+  const chartFile = chart.filename || chart.image;
+
+  const backendUrl = chart.url
     ? (
         chart.url.startsWith("http")
           ? chart.url
           : `${BACKEND_URL}${chart.url}`
       )
-    : `${BACKEND_URL}/charts/${chart.folder || (String(chart.category).toLowerCase().includes("machine") ? "ml" : "eda")}/${chart.filename || chart.image}`;
+    : `${BACKEND_URL}/charts/${chart.folder || (String(chart.category).toLowerCase().includes("machine") ? "ml" : "eda")}/${chartFile}`;
+
+  // Copies in frontend/public/charts ship with the static site, unlike files
+  // generated into backend/data/reports/figures on the serverless filesystem.
+  const staticUrl = chartFile
+    ? `${import.meta.env.BASE_URL}charts/${chartFile}`
+    : null;
+
+  const primaryUrl = chart.url ? backendUrl : (staticUrl || backendUrl);
+  const imageSrc = useStatic && staticUrl ? staticUrl : primaryUrl;
+
+  function handleImageError() {
+    if (!useStatic && staticUrl && primaryUrl !== staticUrl) {
+      setUseStatic(true);
+      return;
+    }
+
+    setFailed(true);
+  }
 
   return (
     <div className="chart-card">
@@ -186,9 +207,9 @@ function ChartCard({ chart }) {
           </div>
         ) : (
           <img
-            src={chartUrl}
+            src={imageSrc}
             alt={chart.title || "Analytics chart"}
-            onError={() => setFailed(true)}
+            onError={handleImageError}
           />
         )}
       </div>
