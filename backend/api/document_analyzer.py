@@ -1,4 +1,4 @@
-﻿from pathlib import Path
+from pathlib import Path
 from io import BytesIO
 from uuid import uuid4
 from datetime import datetime, timezone
@@ -101,31 +101,43 @@ def extract_text(file_bytes, extension):
 
 
 def create_summary(text, max_sentences=4):
-    cleaned = re.sub(r"\s+", " ", text).strip()
+    cleaned = re.sub(r"\\s+", " ", text).strip()
 
     if not cleaned:
         return "No readable text was extracted from this document."
 
-    fields = [
-        ("Customer Name", r"Customer Name\s*:\s*([^\n]+)"),
-        ("Customer ID", r"Customer ID\s*:\s*([^\n]+)"),
-        ("Product", r"Product Purchased\s*:\s*([^\n]+)"),
-        ("Purchase Amount", r"Purchase Amount\s*:\s*([^\n]+)"),
-        ("Purchase Date", r"Purchase Date\s*:\s*([^\n]+)"),
-        ("Payment Status", r"Payment Status\s*:\s*([^\n]+)"),
-        ("Delivery Status", r"Delivery Status\s*:\s*([^\n]+)"),
-    ]
+    customers = extract_customer_records(text)
 
-    details = []
-    for label, pattern in fields:
-        match = re.search(pattern, text, re.IGNORECASE)
-        if match:
-            details.append(f"{label}: {match.group(1).strip()}")
+    if customers:
+        summaries = []
 
-    if details:
-        return " | ".join(details)
+        for index, customer in enumerate(customers, 1):
+            fields = [
+                ("Customer Name", "customer_name"),
+                ("Customer ID", "customer_id"),
+                ("Email", "email"),
+                ("Phone", "phone"),
+                ("Product", "product"),
+                ("Purchase Amount", "amount"),
+                ("Issue", "issue"),
+                ("Date", "date"),
+            ]
 
-    sentences = re.split(r"(?<=[.!?])\s+", cleaned)
+            details = [
+                f"{label}: {customer[key]}"
+                for label, key in fields
+                if customer.get(key)
+            ]
+
+            if details:
+                summaries.append(
+                    f"Customer {index}: " + " | ".join(details)
+                )
+
+        if summaries:
+            return "\\n".join(summaries)
+
+    sentences = re.split(r"(?<=[.!?])\\s+", cleaned)
     return " ".join(sentences[:max_sentences])[:1200]
 
 
@@ -606,27 +618,28 @@ def knowledge_stats():
 @router.get("/{document_id}")
 def get_document(document_id: str):
     if not re.fullmatch(r"[a-f0-9-]{36}", document_id):
-        raise HTTPException(
-            status_code=400,
-            detail="Invalid document ID"
-        )
+        raise HTTPException(status_code=400, detail="Invalid document ID")
 
     metadata_path = PROCESSED_DIR / f"{document_id}.json"
+    metadata = None
 
     if metadata_path.exists():
         with metadata_path.open("r", encoding="utf-8") as file:
-            return {"document": json.load(file)}
-
-    if SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY:
+            metadata = json.load(file)
+    elif SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY:
         try:
             storage = get_supabase_storage()
             file_data = storage.download(f"metadata/{document_id}.json")
             metadata = json.loads(file_data.decode("utf-8"))
-            return {"document": metadata}
         except Exception:
-            pass
+            metadata = None
 
-    raise HTTPException(
-        status_code=404,
-        detail="Document not found"
-    )
+    if not metadata:
+        raise HTTPException(status_code=404, detail="Document not found")
+
+    extracted_text = metadata.get("extracted_text", "")
+    if extracted_text:
+        metadata["summary"] = create_summary(extracted_text)
+        save_metadata(metadata)
+
+    return {"document": metadata}
