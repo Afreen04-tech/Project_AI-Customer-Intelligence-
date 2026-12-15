@@ -7,6 +7,7 @@ import hashlib
 import re
 import sys
 import os
+from dotenv import load_dotenv
 
 from fastapi import APIRouter, UploadFile, File, HTTPException
 from pypdf import PdfReader
@@ -20,6 +21,23 @@ router = APIRouter(prefix="/documents", tags=["Document Analyzer"])
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 PROJECT_DIR = BACKEND_DIR.parent
+
+load_dotenv(dotenv_path=PROJECT_DIR / ".env")
+
+from supabase import create_client
+
+SUPABASE_URL = os.getenv("SUPABASE_URL")
+SUPABASE_SERVICE_ROLE_KEY = os.getenv("SUPABASE_SECRET_KEY") or os.getenv("SUPABASE_SERVICE_ROLE_KEY")
+SUPABASE_BUCKET = "nexaops-db"
+
+
+def get_supabase_storage():
+    if not SUPABASE_URL or not SUPABASE_SERVICE_ROLE_KEY:
+        raise RuntimeError("Supabase environment variables are missing")
+
+    client = create_client(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
+    return client.storage.from_(SUPABASE_BUCKET)
+
 if str(PROJECT_DIR) not in sys.path:
     sys.path.insert(0, str(PROJECT_DIR))
 if os.getenv("VERCEL") == "1":
@@ -288,6 +306,17 @@ def save_metadata(metadata):
     with metadata_path.open("w", encoding="utf-8") as file:
         json.dump(metadata, file, indent=2, ensure_ascii=False)
 
+    if SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY:
+        storage_path = f"metadata/{metadata['document_id']}.json"
+        get_supabase_storage().upload(
+            path=storage_path,
+            file=json.dumps(metadata, ensure_ascii=False).encode("utf-8"),
+            file_options={
+                "content-type": "application/json",
+                "upsert": "true"
+            }
+        )
+
 
 @router.post("/upload")
 async def upload_document(file: UploadFile = File(...)):
@@ -330,19 +359,42 @@ async def upload_document(file: UploadFile = File(...)):
 
     file_sha256 = hashlib.sha256(file_bytes).hexdigest()
 
+    existing_metadata_items = []
+
+    # Check local metadata
     for metadata_file in PROCESSED_DIR.glob("*.json"):
         try:
             with metadata_file.open("r", encoding="utf-8") as existing_file:
-                existing_metadata = json.load(existing_file)
-
-            if existing_metadata.get("file_sha256") == file_sha256:
-                return {
-                    "message": "This document has already been uploaded",
-                    "duplicate": True,
-                    "document": existing_metadata
-                }
+                existing_metadata_items.append(json.load(existing_file))
         except (OSError, json.JSONDecodeError):
             continue
+
+    # Check persistent Supabase metadata
+    if SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY:
+        try:
+            storage = get_supabase_storage()
+            stored_files = storage.list("metadata")
+
+            for item in stored_files:
+                filename = item.get("name", "")
+                if filename.endswith(".json"):
+                    data = storage.download(f"metadata/{filename}")
+                    existing_metadata_items.append(
+                        json.loads(data.decode("utf-8"))
+                    )
+        except Exception as error:
+            raise HTTPException(
+                status_code=503,
+                detail=f"Unable to check existing documents: {error}"
+            )
+
+    for existing_metadata in existing_metadata_items:
+        if existing_metadata.get("file_sha256") == file_sha256:
+            return {
+                "message": "This document has already been uploaded",
+                "duplicate": True,
+                "document": existing_metadata
+            }
 
     customers = extract_customer_records(extracted_text)
 
@@ -350,6 +402,29 @@ async def upload_document(file: UploadFile = File(...)):
     stored_name = f"{document_id}{extension}"
 
     (UPLOAD_DIR / stored_name).write_bytes(file_bytes)
+
+    if SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY:
+        storage_path = f"documents/{stored_name}"
+        try:
+            get_supabase_storage().upload(
+                path=storage_path,
+                file=file_bytes,
+                file_options={
+                    "content-type": file.content_type or "application/octet-stream",
+                    "upsert": "false"
+                }
+            )
+        except Exception as error:
+            raise HTTPException(
+                status_code=503,
+                detail=f"Supabase document storage failed: {error}"
+            )
+    elif os.getenv("VERCEL") == "1":
+        raise HTTPException(
+            status_code=503,
+            detail="Supabase credentials are missing. Persistent document storage is unavailable."
+        )
+
 
     (PROCESSED_DIR / f"{document_id}.txt").write_text(
         extracted_text,
@@ -421,33 +496,71 @@ async def upload_document(file: UploadFile = File(...)):
 
 @router.get("")
 def list_documents():
-    documents = []
+    documents_by_id = {}
 
+    # Read persistent metadata from Supabase
+    if SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY:
+        try:
+            storage = get_supabase_storage()
+            files = storage.list("metadata")
+
+            for item in files:
+                filename = item.get("name", "")
+
+                if not filename.endswith(".json"):
+                    continue
+
+                try:
+                    file_data = storage.download(f"metadata/{filename}")
+                    metadata = json.loads(file_data.decode("utf-8"))
+                    document_id = metadata.get("document_id")
+
+                    if document_id:
+                        documents_by_id[document_id] = metadata
+
+                except Exception:
+                    continue
+
+        except Exception as error:
+            raise HTTPException(
+                status_code=503,
+                detail=f"Unable to read Supabase document metadata: {error}"
+            )
+
+    # Include local metadata for local development
     for metadata_file in PROCESSED_DIR.glob("*.json"):
         try:
             with metadata_file.open("r", encoding="utf-8") as file:
                 metadata = json.load(file)
 
-            documents.append({
-                key: metadata.get(key)
-                for key in (
-                    "document_id",
-                    "filename",
-                    "file_type",
-                    "file_size_bytes",
-                    "status",
-                    "created_at",
-                    "word_count",
-                    "character_count",
-                    "total_customers",
-                    "rag_index_status",
-                    "rag_indexed_chunks",
-                    "rag_index_error"
-                )
-            })
+            document_id = metadata.get("document_id")
+
+            if document_id:
+                documents_by_id[document_id] = metadata
 
         except (OSError, json.JSONDecodeError):
             continue
+
+    documents = [
+        {
+            key: metadata.get(key)
+            for key in (
+                "document_id",
+                "filename",
+                "file_type",
+                "file_size_bytes",
+                "status",
+                "created_at",
+                "word_count",
+                "character_count",
+                "total_customers",
+                "rag_index_status",
+                "rag_indexed_chunks",
+                "rag_index_error"
+            )
+        }
+        for metadata in documents_by_id.values()
+    ]
 
     documents.sort(
         key=lambda item: item.get("created_at") or "",
@@ -458,8 +571,6 @@ def list_documents():
         "total_documents": len(documents),
         "documents": documents
     }
-
-
 
 
 @router.get("/knowledge-stats")
@@ -502,15 +613,20 @@ def get_document(document_id: str):
 
     metadata_path = PROCESSED_DIR / f"{document_id}.json"
 
-    if not metadata_path.exists():
-        raise HTTPException(
-            status_code=404,
-            detail="Document not found"
-        )
+    if metadata_path.exists():
+        with metadata_path.open("r", encoding="utf-8") as file:
+            return {"document": json.load(file)}
 
-    with metadata_path.open("r", encoding="utf-8") as file:
-        return {"document": json.load(file)}
+    if SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY:
+        try:
+            storage = get_supabase_storage()
+            file_data = storage.download(f"metadata/{document_id}.json")
+            metadata = json.loads(file_data.decode("utf-8"))
+            return {"document": metadata}
+        except Exception:
+            pass
 
-
-
-
+    raise HTTPException(
+        status_code=404,
+        detail="Document not found"
+    )

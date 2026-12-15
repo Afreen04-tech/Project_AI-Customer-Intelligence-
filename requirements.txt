@@ -21,3 +21,5 @@ python-docx
 pypdf
 rank-bm25
 joblib
+
+supabase

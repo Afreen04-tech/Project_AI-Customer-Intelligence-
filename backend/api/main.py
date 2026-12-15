@@ -2,6 +2,7 @@
 from pathlib import Path
 import csv
 import json
+from dotenv import load_dotenv
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -23,6 +24,8 @@ app.add_middleware(
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 PROJECT_DIR = BACKEND_DIR.parent
+
+load_dotenv(dotenv_path=PROJECT_DIR / ".env")
 
 EDA_CHART_DIR = BACKEND_DIR / "data" / "reports" / "figures"
 ML_CHART_DIR = BACKEND_DIR / "ml" / "reports" / "figures"
