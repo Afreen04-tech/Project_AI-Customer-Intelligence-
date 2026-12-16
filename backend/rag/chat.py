@@ -620,6 +620,16 @@ def rag_chat(request: ChatRequest):
         for name in customer_names:
             results.extend(customer_search(name))
 
+        # Keep only records whose parsed customer name was explicitly matched
+        # in the question. This prevents another record from the same source
+        # chunk (for example Imran Ali) leaking into an Arun Kumar answer.
+        expected_names = {name.strip().lower() for name in customer_names}
+        results = [
+            item for item in results
+            if extract_customer_record(item).get("name", "").strip().lower()
+            in expected_names
+        ]
+
     elif products:
         results = []
 
