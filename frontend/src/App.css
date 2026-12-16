@@ -385,8 +385,24 @@ a {
 /* MODULES */
 
 .module-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  align-items: center;
+  gap: 14px;
   padding: 16px 8px;
+  color: inherit;
+  text-align: left;
+  background: transparent;
+  border: 0;
   border-bottom: 1px solid #edf0f5;
+  cursor: pointer;
+  transition: background .2s ease, padding-left .2s ease;
+}
+
+.module-row:hover {
+  padding-left: 14px;
+  background: #f7f9fc;
 }
 
 .module-icon {
@@ -966,6 +982,10 @@ a {
 }
 
 .rag-input-row button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   min-width: 82px;
   height: 40px;
   padding: 0 16px;

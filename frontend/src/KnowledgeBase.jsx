@@ -68,7 +68,7 @@ export default function KnowledgeBase() {
           <h1>Knowledge Base</h1>
           <p>Manage indexed documents and monitor the knowledge available to RAG Chat.</p>
         </div>
-        <button className="kb-refresh" onClick={loadDocuments}>â†» Refresh</button>
+        <button className="kb-refresh" onClick={loadDocuments}>↻ Refresh</button>
       </div>
 
       <div className="kb-stats">

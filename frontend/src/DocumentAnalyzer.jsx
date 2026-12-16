@@ -324,7 +324,7 @@ export default function DocumentAnalyzer({ onUploadComplete }) {
                             <td style={{ padding: "12px 10px", borderBottom: "1px solid #e5e7eb" }}>{customer.email || "—"}</td>
                             <td style={{ padding: "12px 10px", borderBottom: "1px solid #e5e7eb" }}>{customer.phone || "—"}</td>
                             <td style={{ padding: "12px 10px", borderBottom: "1px solid #e5e7eb" }}>{customer.product || "—"}</td>
-                            <td style={{ padding: "12px 10px", borderBottom: "1px solid #e5e7eb" }}>{customer.amount ? `₹${Number(customer.amount).toLocaleString("en-IN")}` : "—"}</td>
+                            <td style={{ padding: "12px 10px", borderBottom: "1px solid #e5e7eb" }}>{customer.amount ? `₹${Number(String(customer.amount).replace(/[^0-9.-]/g, "")).toLocaleString("en-IN")}` : "—"}</td>
                             <td style={{ padding: "12px 10px", borderBottom: "1px solid #e5e7eb" }}>{customer.issue || "—"}</td>
                             <td style={{ padding: "12px 10px", borderBottom: "1px solid #e5e7eb", whiteSpace: "nowrap" }}>{customer.date || "—"}</td>
                           </tr>

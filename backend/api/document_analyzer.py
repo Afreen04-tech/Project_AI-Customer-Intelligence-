@@ -7,6 +7,7 @@ import hashlib
 import re
 import sys
 import os
+import requests
 from dotenv import load_dotenv
 
 from fastapi import APIRouter, UploadFile, File, HTTPException
@@ -312,6 +313,43 @@ def extract_customer_records(text):
     return customers[:500]
 
 
+def llm_extract_customer_records(text):
+    """Use Gemini for documents whose fields are not captured by rules."""
+    api_key = os.getenv("GEMINI_API_KEY")
+    if not api_key or not text.strip():
+        return []
+
+    model = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+    prompt = f"""Extract customer records from the document below.
+Return only valid JSON in this exact shape: {{"customers": [{{
+"customer_name": null, "customer_id": null, "email": null,
+"phone": null, "product": null, "amount": null, "issue": null,
+"date": null, "confidence": 0.0, "evidence": null
+}}]}}.
+Use null for missing fields. Do not invent values. Copy evidence exactly.
+Document:
+{text[:20000]}
+"""
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+    try:
+        response = requests.post(
+            url,
+            json={
+                "contents": [{"parts": [{"text": prompt}]}],
+                "generationConfig": {"temperature": 0.0, "maxOutputTokens": 1200},
+            },
+            timeout=float(os.getenv("GEMINI_TIMEOUT", "20")),
+        )
+        response.raise_for_status()
+        content = response.json()["candidates"][0]["content"]["parts"][0]["text"]
+        content = re.sub(r"^```(?:json)?\s*|\s*```$", "", content.strip(), flags=re.IGNORECASE)
+        payload = json.loads(content)
+        records = payload.get("customers", [])
+        return [record for record in records if isinstance(record, dict)][:500]
+    except (requests.RequestException, KeyError, IndexError, TypeError, ValueError, json.JSONDecodeError):
+        return []
+
+
 def save_metadata(metadata):
     metadata_path = PROCESSED_DIR / f"{metadata['document_id']}.json"
 
@@ -409,6 +447,10 @@ async def upload_document(file: UploadFile = File(...)):
             }
 
     customers = extract_customer_records(extracted_text)
+    extraction_method = "rule_based"
+    if not customers:
+        customers = llm_extract_customer_records(extracted_text)
+        extraction_method = "gemini_llm" if customers else "rule_based"
 
     document_id = str(uuid4())
     stored_name = f"{document_id}{extension}"
@@ -457,10 +499,10 @@ async def upload_document(file: UploadFile = File(...)):
         "entities": extract_entities(extracted_text),
         "total_customers": len(customers),
         "customers": customers,
+        "extraction_method": extraction_method,
         "extracted_text": extracted_text[:50000],
         "note": (
-            "Extractive summary and rule-based entity and customer "
-            "extraction. Not LLM-generated."
+            "Rule-based extraction with Gemini fallback when configured."
         )
     }
 

@@ -1,4 +1,7 @@
+import os
 import re
+
+import requests
 
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
@@ -15,6 +18,49 @@ from backend.rag.retrieval import (
 )
 
 router = APIRouter(prefix="/rag", tags=["RAG Chat"])
+
+
+def generate_llm_answer(question, context, sources):
+    """Generate a grounded Gemini answer, or None when unavailable."""
+    api_key = os.getenv("GEMINI_API_KEY")
+    if not api_key:
+        return None
+
+    model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+    source_text = "\n".join(
+        f"- {item.get('source_file')}, page {item.get('page_number') or 1}"
+        for item in sources
+    ) or "- No source metadata available"
+    prompt = f"""You answer questions about customer records.
+Use only the supplied context. If the answer is not present, say exactly: I don't have information on that.
+Do not invent values. Copy names, IDs, dates, and money amounts exactly from the context; never truncate or round a number. Keep the answer concise and include a final Sources line using only the supplied sources.
+
+Question: {question}
+
+Context:
+{context[:12000]}
+
+Sources:
+{source_text}
+"""
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+    try:
+        response = requests.post(
+            url,
+            json={
+                "contents": [{"parts": [{"text": prompt}]}],
+                "generationConfig": {
+                    "temperature": 0.1,
+                    "maxOutputTokens": 256,
+                },
+            },
+            timeout=float(os.getenv("GEMINI_TIMEOUT", "20")),
+        )
+        response.raise_for_status()
+        payload = response.json()
+        return payload["candidates"][0]["content"]["parts"][0]["text"].strip()
+    except (requests.RequestException, KeyError, IndexError, TypeError, ValueError):
+        return None
 
 
 class ChatRequest(BaseModel):
@@ -592,11 +638,17 @@ def rag_chat(request: ChatRequest):
             part for part in answer_parts if part
         )
 
+        llm_answer = generate_llm_answer(
+            question,
+            answer,
+            results
+        )
+
         return {
-            "answer": answer or "I don't have information on that.",
+            "answer": llm_answer or answer or "I don't have information on that.",
             "sources": build_sources(results),
             "retrieved_chunks": results,
-            "answer_type": "extractive"
+            "answer_type": "grounded_llm" if llm_answer else "extractive"
         }
 
     answer = "\n\n".join(
@@ -604,10 +656,16 @@ def rag_chat(request: ChatRequest):
         for item in results[:3]
     )
 
+    llm_answer = generate_llm_answer(
+        question,
+        answer,
+        results
+    )
+
     return {
-        "answer": answer or "I don't have information on that.",
+        "answer": llm_answer or answer or "I don't have information on that.",
         "sources": build_sources(results),
         "retrieved_chunks": results,
-        "answer_type": "extractive"
+        "answer_type": "grounded_llm" if llm_answer else "extractive"
     }
 

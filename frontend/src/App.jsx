@@ -1,6 +1,9 @@
 ﻿import { Home, LayoutDashboard, Users, Ticket, FileSearch, Database, MessageSquare, Bot, ClipboardCheck, ChartNoAxesCombined } from "lucide-react";
 
 import React, { useEffect, useMemo, useState } from "react";
+import { BrainCircuit } from "lucide-react";
+import { DatabaseZap } from "lucide-react";
+import { Send as SendIcon } from "lucide-react";
 import "./App.css";
 import DocumentAnalyzer from "./DocumentAnalyzer";
 import KnowledgeBase from "./KnowledgeBase";
@@ -46,7 +49,7 @@ const sidebarIcons = {
   ticket: Ticket,
   "file-search": FileSearch,
   database: Database,
-  "message-square": MessageSquare,
+  "message-square": BrainCircuit,
   bot: Bot,
   "clipboard-check": ClipboardCheck,
   "chart-no-axes-combined": ChartNoAxesCombined
@@ -101,7 +104,7 @@ function formatCurrency(value) {
 
   return number === null
     ? "-"
-    : `?${number.toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
+    : `₹${number.toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
 }
 
 function formatPercent(value) {
@@ -422,7 +425,7 @@ function ReportPanel({ reports }) {
 
 function EnterpriseHome({ dashboard, customers, charts, reports, onNavigate }) {
   const customerCount = dashboard?.customer_count ?? customers.length;
-  const chartCount = 8;
+  const chartCount = 10;
   const reportCount = Object.keys(reports || {}).length;
 
   return (
@@ -436,17 +439,6 @@ function EnterpriseHome({ dashboard, customers, charts, reports, onNavigate }) {
 
           <h1>Intelligence that moves your business forward.</h1>
 
-          <p>
-            One workspace for customer intelligence, operational analytics,
-            and AI-powered decision support.
-          </p>
-
-          <button
-            className="primary-button"
-            onClick={() => onNavigate("Dashboard")}
-          >
-            Explore dashboard <span></span>
-          </button>
         </div>
 
         <div className="hero-art" aria-hidden="true">
@@ -454,11 +446,6 @@ function EnterpriseHome({ dashboard, customers, charts, reports, onNavigate }) {
           <div className="orb orb-two" />
           <div className="orbit orbit-one" />
           <div className="orbit orbit-two" />
-          <div className="hero-core">
-            N<span>AI</span>
-          </div>
-          <div className="floating-chip chip-one"> AI insights</div>
-          <div className="floating-chip chip-two"> Data intelligence</div>
         </div>
       </div>
 
@@ -478,13 +465,13 @@ function EnterpriseHome({ dashboard, customers, charts, reports, onNavigate }) {
         <StatCard
           label="Total customers"
           value={formatNumber(customerCount)}
-          detail="Customer 360 records"
+          detail="Unified customer records"
           icon=""
           tone="blue"
         />
 
         <StatCard
-          label="Analytics charts"
+          label="Analytics reports"
           value={formatNumber(chartCount)}
           detail="Available visual reports"
           icon=""
@@ -634,27 +621,13 @@ function App() {
     );
   }, [customers, search]);
 
-  const edaCharts = charts.filter(chart => {
-    const title = String(chart.title || "").toLowerCase();
+  const edaCharts = charts.filter(chart =>
+    String(chart.category || "").toLowerCase().includes("eda")
+  );
 
-    return (
-      title.includes("monthly revenue trend") ||
-      title.includes("revenue by product") ||
-      title.includes("churn distribution") ||
-      title.includes("revenue by customer") ||
-      title.includes("tenure vs total spend")
-    );
-  });
-
-  const mlCharts = charts.filter(chart => {
-    const title = String(chart.title || "").toLowerCase();
-
-    return (
-      title.includes("revenue model comparison") ||
-      title.includes("churn model comparison") ||
-      title.includes("customer segment distribution")
-    );
-  });
+  const mlCharts = charts.filter(chart =>
+    String(chart.category || "").toLowerCase().includes("machine")
+  );
 
   const allCharts = [...edaCharts, ...mlCharts];
 
@@ -987,12 +960,13 @@ function App() {
               <div className="card-heading">
                 <div>
                   <h3>Text intelligence</h3>
-                  <p>Word2Vec vocabulary and word similarity results.</p>
+                  <p>Exploratory Word2Vec vocabulary and word similarity results.</p>
                 </div>
               </div>
               <p>Algorithm: {word2vec.algorithm || "Word2Vec"}</p>
               <p>Vector size: {word2vec.vector_size ?? "-"}</p>
               <p>Vocabulary size: {word2vec.vocabulary_size ?? "-"}</p>
+              <p className="subtle-note">Small vocabulary; similarity results are exploratory and should not be used as production semantic matches.</p>
               <h4>Words similar to laptop</h4>
               <div className="report-grid">
                 {(word2vec.similar_words_to_laptop || []).map(item => (
@@ -1013,9 +987,12 @@ function App() {
                   <p>Actual entity extraction results from the ticket report.</p>
                 </div>
               </div>
+              {entities.length > 0 && extractedCount === 0 && (
+                <p className="subtle-note">No entities were detected in this evaluation set. Treat this result as a data or extraction warning, not as successful entity coverage.</p>
+              )}
               <div className="stats-grid">
                 <StatCard label="Tickets analysed" value={entities.length} detail="Ticket entity records" />
-                <StatCard label="Tickets with entities" value={extractedCount} detail="Non-empty extracted entities" tone="green" />
+                <StatCard label="Tickets with entities" value={extractedCount} detail="Non-empty extracted entities" tone={extractedCount ? "green" : "orange"} />
                 <StatCard label="Tickets without entities" value={entities.length - extractedCount} detail="No entities detected" tone="orange" />
               </div>
             </div>
@@ -1149,7 +1126,7 @@ function App() {
                 </div>
 
                                 <div className="rag-welcome">
-                  <div className="rag-big-icon">âœ§</div>
+                  <div className="rag-big-icon"><DatabaseZap size={36} strokeWidth={1.7} /></div>
                   <h3>Ask your enterprise knowledge base</h3>
                   <p>Ask questions about your uploaded enterprise documents.</p>
                 </div>
@@ -1202,7 +1179,7 @@ function App() {
                     onClick={sendRagMessage}
                     disabled={ragLoading || !ragQuestion.trim()}
                   >
-                    {ragLoading ? "..." : "Send â†‘"}
+                    {ragLoading ? "..." : <><SendIcon size={14} strokeWidth={2} /><span>Send</span></>}
                   </button>
                 </div>
               </div>
