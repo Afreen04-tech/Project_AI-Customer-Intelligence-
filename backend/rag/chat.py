@@ -33,7 +33,7 @@ def generate_llm_answer(question, context, sources):
     ) or "- No source metadata available"
     prompt = f"""You answer questions about customer records.
 Use only the supplied context. If the answer is not present, say exactly: I don't have information on that.
-Do not invent values. Copy names, IDs, dates, and money amounts exactly from the context; never truncate or round a number. Keep the answer concise and include a final Sources line using only the supplied sources.
+Do not invent values. Copy names, IDs, dates, and money amounts exactly from the context; never truncate or round a number. Answer the question in one or two sentences. Never paste or summarize the entire context, and never answer with a different customer's record. Include a final Sources line using only the supplied sources.
 
 Question: {question}
 
@@ -75,6 +75,20 @@ def find_source_filename(question):
         re.IGNORECASE
     )
     return match.group(1) if match else None
+
+
+def is_customer_specific_question(question):
+    """Detect record lookups that must not fall back to broad semantic search."""
+    return bool(re.search(
+        r"\b(?:purchase\s+(?:amount|price|date)|product|email|phone|"
+        r"complaint|issue|payment\s+status|delivery\s+status)\b",
+        question,
+        re.IGNORECASE,
+    )) and bool(re.search(
+        r"(?:'s\b|\bcustomer\s+id\b|\bcust\s*\d+\b|\bcustomer\b)",
+        question,
+        re.IGNORECASE,
+    ))
 
 
 def search_exact_source(filename):
@@ -574,6 +588,10 @@ def rag_chat(request: ChatRequest):
 
         for product in products:
             results.extend(product_search(product))
+
+    elif is_customer_specific_question(question):
+        # Never answer a customer lookup from unrelated semantic chunks.
+        results = []
 
     else:
         results = hybrid_search(
