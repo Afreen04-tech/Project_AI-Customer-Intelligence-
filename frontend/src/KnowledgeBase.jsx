@@ -42,7 +42,12 @@ export default function KnowledgeBase() {
     );
   }, [documents, search]);
 
-  const indexed = dbStats.indexed_sources || 0;
+  // The document metadata is the source of truth for upload/index status.
+  // The pgvector chunk count can lag briefly after an upload, so do not
+  // display a document as pending merely because that aggregate is stale.
+  const indexed = documents.filter(d =>
+    String(d.rag_index_status || d.status || "").toLowerCase() === "completed"
+  ).length;
   const failed = documents.filter(d => d.rag_index_status === "failed").length;
   const pending = Math.max(0, documents.length - indexed - failed);
   const chunks = dbStats.total_chunks || 0;
