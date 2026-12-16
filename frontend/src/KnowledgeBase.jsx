@@ -46,7 +46,9 @@ export default function KnowledgeBase() {
   // The pgvector chunk count can lag briefly after an upload, so do not
   // display a document as pending merely because that aggregate is stale.
   const indexed = documents.filter(d =>
-    String(d.rag_index_status || d.status || "").toLowerCase() === "completed"
+    [d.rag_index_status, d.status].some(value =>
+      String(value || "").toLowerCase() === "completed"
+    )
   ).length;
   const failed = documents.filter(d => d.rag_index_status === "failed").length;
   const pending = Math.max(0, documents.length - indexed - failed);
