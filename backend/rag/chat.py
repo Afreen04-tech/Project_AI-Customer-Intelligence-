@@ -78,6 +78,15 @@ def find_source_filename(question):
     return match.group(1) if match else None
 
 
+def find_explicit_customer_name(question):
+    """Extract a natural-language possessive name without scanning the index."""
+    match = re.search(
+        r"\b([A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,3})['’]s\b",
+        question,
+    )
+    return match.group(1).strip() if match else None
+
+
 def is_customer_specific_question(question):
     """Detect record lookups that must not fall back to broad semantic search."""
     return bool(re.search(
@@ -587,7 +596,9 @@ def rag_chat(request: ChatRequest):
     filename = find_source_filename(question)
     customer_id = find_customer_id(question)
 
-    customer_names = find_customer_names_in_question(question)
+    explicit_name = find_explicit_customer_name(question)
+    customer_names = ([explicit_name] if explicit_name else
+                      find_customer_names_in_question(question))
     products = find_product_mentions(question)
     refund_query = bool(
         re.search(r"\b(refun(?:d)?s?|money\s+back)\b", question, re.IGNORECASE)
