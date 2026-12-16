@@ -54,7 +54,8 @@ Sources:
                     "maxOutputTokens": 256,
                 },
             },
-            timeout=float(os.getenv("GEMINI_TIMEOUT", "20")),
+            # Keep general LLM requests within the chat latency budget.
+            timeout=float(os.getenv("GEMINI_TIMEOUT", "8")),
         )
         response.raise_for_status()
         payload = response.json()

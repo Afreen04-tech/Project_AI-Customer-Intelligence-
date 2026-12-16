@@ -646,16 +646,20 @@ function App() {
     setRagError("");
 
     try {
+      const controller = new AbortController();
+      const timeout = window.setTimeout(() => controller.abort(), 10000);
       const response = await fetch(`${BACKEND_URL}/rag/chat`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
         },
+        signal: controller.signal,
         body: JSON.stringify({
           question,
           limit: 5
         })
       });
+      window.clearTimeout(timeout);
 
       const data = await response.json();
 
@@ -673,7 +677,9 @@ function App() {
         }
       ]);
     } catch (err) {
-      setRagError(err.message || "Could not connect to RAG API");
+      setRagError(err.name === "AbortError"
+        ? "RAG request timed out after 10 seconds. Please try again."
+        : (err.message || "Could not connect to RAG API"));
     } finally {
       setRagLoading(false);
     }
