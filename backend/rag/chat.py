@@ -403,6 +403,43 @@ def build_customer_answer(record):
     )
 
 
+def build_concise_answer(question, records):
+    """Answer structured customer questions without asking the LLM to format records."""
+    q = question.lower()
+    if not records:
+        return "I don't have information on that."
+
+    answers = []
+    for record in records:
+        name = record.get("name") or record.get("customer_id") or "The customer"
+        if re.search(r"purchase\s+(?:amount|price)|\bhow much\b|\bamount\b", q):
+            value = record.get("amount")
+            if value:
+                answers.append(f"{name}'s purchase amount is INR {value}.")
+        elif re.search(r"\bproduct\b|what did .* purchase|what .* bought", q):
+            value = record.get("product")
+            if value:
+                answers.append(f"{name} purchased {value}.")
+        elif re.search(r"purchase\s+date|when did .* purchase", q):
+            value = record.get("purchase_date")
+            if value:
+                answers.append(f"{name}'s purchase date is {value}.")
+        elif re.search(r"\bcustomer\s+id\b", q):
+            value = record.get("customer_id")
+            if value:
+                answers.append(f"{name}'s customer ID is {value}.")
+        elif re.search(r"\bemail\b|e-mail", q):
+            value = record.get("email")
+            if value:
+                answers.append(f"{name}'s email is {value}.")
+        elif re.search(r"complaint|\bissue\b|problem", q):
+            value = record.get("complaint")
+            if value:
+                answers.append(f"{name} reported: {value}.")
+
+    return "\n".join(dict.fromkeys(answers)) or "I don't have information on that."
+
+
 def build_sources(results):
     sources = []
     seen = set()
@@ -652,21 +689,21 @@ def rag_chat(request: ChatRequest):
                 for record in records
             ]
 
-        answer = "\n\n".join(
-            part for part in answer_parts if part
-        )
-
-        llm_answer = generate_llm_answer(
-            question,
-            answer,
-            results
+        # Structured customer lookups are deterministic so the model cannot
+        # mix records or echo an entire retrieved document. Refund queries
+        # retain their multi-field response because they are already filtered
+        # to matching support records above.
+        answer = (
+            "\n\n".join(part for part in answer_parts if part)
+            if refund_query
+            else build_concise_answer(question, records)
         )
 
         return {
-            "answer": llm_answer or answer or "I don't have information on that.",
+            "answer": answer,
             "sources": build_sources(results),
             "retrieved_chunks": results,
-            "answer_type": "grounded_llm" if llm_answer else "extractive"
+            "answer_type": "structured_grounded"
         }
 
     answer = "\n\n".join(

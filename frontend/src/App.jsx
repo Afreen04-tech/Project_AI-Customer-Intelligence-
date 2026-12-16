@@ -1187,8 +1187,7 @@ function App() {
               <div className="rag-side-panel">
                 <h3>Answer sources</h3>
                 <p>
-                  Retrieved document chunks and citations will appear here
-                  after the RAG endpoint is connected.
+                  Sources used for the latest answer.
                 </p>
 
                 <div className="source-placeholder">
@@ -1196,7 +1195,7 @@ function App() {
                     <div key={index}>
                       {source.document} - Page {(Number(source.page) || 1)}
                     </div>
-                  )) || <span>No sources retrieved</span>}
+                  )) || <span>No sources used</span>}
                 </div>
 
                 <div className="source-placeholder">

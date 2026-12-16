@@ -1,5 +1,6 @@
 import re
 from difflib import SequenceMatcher
+import re
 
 from rank_bm25 import BM25Okapi
 from pgvector import Vector
